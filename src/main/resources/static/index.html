@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 智慧校园管理系统 - 教师端</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+    <style>
+        :root {
+            --primary: #409EFF;
+            --secondary: #67C23A;
+            --accent: #E6A23C;
+            --primary-rgb: 64, 158, 255;
+            --bg: #f0f2f5;
+            --card-bg: #fff;
+            --text: #303133;
+            --text-secondary: #909399;
+            --radius: 12px;
+            --shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        html { font-size: 16px; transition: font-size 0.2s ease; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif; }
+        body { font-size: 1rem; background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; }
+        .app-scale-container { width: 100%; height: 100%; }
+
+        /* ========== 🎬 动画效果定义 ========== */
+        
+        /* 页面切换淡入动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 卡片悬停上浮动画 */
+        @keyframes cardHover {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0); }
+        }
+        
+        /* 脉冲动画（用于徽章、图标） */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* 渐变流动背景 */
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* 数字滚动动画 */
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 按钮点击波纹 */
+        @keyframes ripple {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(4); opacity: 0; }
+        }
+        
+        /* 表格行滑入动画 */
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        /* 图标旋转动画 */
+        @keyframes rotateIcon {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* 闪烁光效 */
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        
+        /* 弹跳进入 */
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* 应用动画类 */
+        .fade-enter {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .stat-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+        
+        .course-card,
+        .notification-item {
+            transition: all 0.3s ease;
+        }
+        .course-card:hover,
+        .notification-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        
+        .nav-item {
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .nav-item:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .el-button {
+            transition: all 0.3s ease !important;
+            position: relative;
+            overflow: hidden;
+        }
+        .el-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .el-button:active {
+            transform: translateY(0);
+        }
+        
+        .theme-dot {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .theme-dot:hover {
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+        
+        .el-table__row {
+            transition: all 0.2s ease;
+        }
+        .el-table__row:hover {
+            background-color: rgba(var(--primary-rgb), 0.08) !important;
+            transform: scale(1.005);
+        }
+        
+        .login-card {
+            animation: bounceIn 0.8s ease-out;
+        }
+        
+        .logo-icon {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .stat-num {
+            animation: countUp 0.8s ease-out;
+        }
+        
+        .sidebar-brand .brand-icon {
+            animation: rotateIcon 20s linear infinite;
+        }
+        
+        .gradient-stat-item {
+            background-size: 200% 200%;
+            animation: gradientFlow 3s ease infinite;
+        }
+
+        .login-wrapper {
+            position: fixed; inset: 0; z-index: 9999;
+            background: linear-gradient(135deg, #87CEEB 0%, #B3E5FC 25%, #E1F5FE 50%, #B3E5FC 75%, #87CEEB 100%);
+            background-size: 400% 400%;
+            animation: gradientFlow 15s ease infinite;
+            display: flex; justify-content: center; align-items: center; overflow: hidden;
+        }
+        
+        /* 登录页浮动气泡 */
+        .login-wrapper::before,
+        .login-wrapper::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+        .login-wrapper::before {
+            width: 300px;
+            height: 300px;
+            top: -150px;
+            left: -150px;
+        }
+        .login-wrapper::after {
+            width: 200px;
+            height: 200px;
+            bottom: -100px;
+            right: -100px;
+            animation-delay: 3s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        .login-card {
+            position: relative; z-index: 10;
+            width: 30rem; background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem; padding: 3.25rem 3rem;
+            box-shadow: 0 1.5rem 5rem rgba(0,0,0,0.15);
+        }
+        .login-card .logo-area { text-align: center; margin-bottom: 2.25rem; }
+        .login-card .logo-icon {
+            width: 7.5rem; height: 7.5rem; margin: 0 auto 1.25rem;
+            background: linear-gradient(135deg, #409EFF, #67C23A);
+            border-radius: 1.75rem; display: flex; align-items: center; justify-content: center;
+            font-size: 3.5rem; color: #fff;
+        }
+        .login-card h2 { font-size: 2rem; color: #1a1a2e; letter-spacing: 0.25rem; font-weight: 800; }
+        .login-card .subtitle { color: #909399; font-size: 1.125rem; margin-top: 0.625rem; font-weight: 500; }
+        .login-card .el-input { margin-bottom: 1.5rem; }
+        .login-card .el-input__wrapper {
+            border-radius: 0.75rem !important;
+            box-shadow: 0 0.125rem 0.5rem rgba(0,0,0,0.06) !important;
+            padding: 0.75rem 1rem !important;
+            border: 1px solid #dcdfe6 !important;
+            background: #fff !important;
+        }
+        .login-card .el-input__wrapper:hover {
+            border-color: #409EFF !important;
+        }
+        .login-card .el-input__wrapper.is-focus {
+            border-color: #409EFF !important;
+            box-shadow: 0 0 0 1px #409EFF inset !important;
+        }
+        .login-card .el-input__inner {
+            font-size: 1rem !important;
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+        }
+        .login-card .el-input__suffix {
+            color: #909399 !important;
+        }
+        .login-card .el-button {
+            width: 100%; height: 3.375rem; letter-spacing: 0.25rem;
+            border-radius: 0.875rem; font-weight: 800;
+            background: linear-gradient(135deg, #409EFF, #67C23A);
+            background-size: 200% 200%;
+            animation: gradientFlow 3s ease infinite;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .login-card .el-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(64,158,255,0.4);
+        }
+
+        .app-layout { display: flex; height: 100vh; width: 100%; }
+        .sidebar {
+            width: 18.125rem; min-width: 18.125rem;
+            background: linear-gradient(180deg, #1e3a8a 0%, #3730a3 50%, #4c1d95 100%);
+            background-size: 200% 200%;
+            animation: gradientFlow 8s ease infinite;
+            color: #fff; display: flex; flex-direction: column;
+            box-shadow: 0.375rem 0 1.875rem rgba(30,58,138,0.3);
+            transition: all 0.3s ease;
+        }
+        .sidebar-brand {
+            padding: 2rem 1.5rem; text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+        .sidebar-brand .brand-icon {
+            width: 4rem; height: 4rem; margin: 0 auto 0.875rem;
+            background: linear-gradient(135deg, #409EFF, #67C23A);
+            border-radius: 1.125rem; display: flex; align-items: center; justify-content: center;
+            font-size: 2rem;
+        }
+        .sidebar-brand h3 { font-size: 1.375rem; font-weight: 800; letter-spacing: 0.1875rem; margin-bottom: 0.5rem; }
+        .sidebar-brand .role-tag {
+            display: inline-block; margin-top: 0.5rem; font-size: 0.9375rem;
+            background: rgba(64,158,255,0.25); color: #60a5fa;
+            padding: 0.3125rem 1rem; border-radius: 0.75rem; font-weight: 600;
+        }
+        .nav-menu { flex: 1; padding: 1.25rem 0; overflow-y: auto; }
+        .menu-section {
+            padding: 0.875rem 1.5rem 0.625rem; font-size: 0.75rem;
+            text-transform: uppercase; letter-spacing: 0.125rem;
+            color: rgba(255,255,255,0.45); font-weight: 700;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 1rem 1.75rem; margin: 0.25rem 0.875rem;
+            border-radius: 0.75rem; cursor: pointer;
+            color: #94a3b8; border-left: 4px solid transparent;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.08); color: #e2e8f0; }
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(96,165,250,0.25) 0%, rgba(167,139,250,0.15) 100%);
+            color: #fff; border-left-color: #60a5fa; font-weight: 700;
+        }
+        .nav-item .nav-icon { font-size: 1.375rem; width: 2rem; text-align: center; }
+        .nav-item .nav-badge {
+            margin-left: auto;
+            background: linear-gradient(135deg, #f43f5e, #fb7185);
+            padding: 0.1875rem 0.75rem; border-radius: 1.25rem;
+            font-size: 0.75rem; font-weight: 700;
+            animation: pulse 2s ease-in-out infinite;
+            box-shadow: 0 2px 8px rgba(244,63,94,0.3);
+        }
+        .sidebar-footer {
+            padding: 1.25rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.12);
+            display: flex; align-items: center; gap: 0.875rem;
+        }
+        .sidebar-footer .avatar {
+            width: 3.5rem; height: 3.5rem; border-radius: 50%;
+            background: linear-gradient(135deg, #409EFF, #67C23A);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.625rem; color: #fff; font-weight: 800;
+            transition: all 0.3s ease;
+            animation: pulse 3s ease-in-out infinite;
+        }
+        .sidebar-footer:hover .avatar {
+            transform: scale(1.1) rotate(10deg);
+        }
+        .sidebar-footer .user-name { font-size: 1.125rem; color: #e2e8f0; font-weight: 700; }
+        .sidebar-footer .user-role { font-size: 0.875rem; color: #64748b; margin-top: 0.25rem; }
+
+        .main-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+        .top-bar {
+            height: 4.25rem; background: #fff; display: flex;
+            align-items: center; padding: 0 2.25rem;
+            box-shadow: 0 0.125rem 0.5rem rgba(0,0,0,0.04);
+            justify-content: space-between; border-bottom: 1px solid #f0f0f0;
+        }
+        .top-bar .page-title {
+            font-size: 1.625rem; font-weight: 800; color: #1a1a2e;
+            background: linear-gradient(135deg, #1e40af, #7c3aed, #db2777);
+            background-size: 200% 200%;
+            animation: gradientFlow 4s ease infinite;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: all 0.3s ease;
+        }
+        .top-bar .page-title:hover {
+            transform: scale(1.05);
+        }
+        .content-area { flex: 1; padding: 2rem; overflow-y: auto; min-height: 0; }
+        .content-area .setting-card:last-child {
+            margin-bottom: 2.5rem;
+        }
+        .content-area > div {
+            transform-origin: top left;
+        }
+
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card {
+            background: #fff; border-radius: 1.25rem; padding: 1.75rem;
+            box-shadow: var(--shadow); display: flex; align-items: center; gap: 1.375rem;
+        }
+        .stat-icon {
+            width: 4.5rem; height: 4.5rem; border-radius: 1.125rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.25rem; color: #fff; flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover .stat-icon {
+            transform: rotate(10deg) scale(1.1);
+        }
+        .stat-card:nth-child(1) .stat-icon { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+        .stat-card:nth-child(2) .stat-icon { background: linear-gradient(135deg, #10b981, #34d399); }
+        .stat-card:nth-child(3) .stat-icon { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .stat-card:nth-child(4) .stat-icon { background: linear-gradient(135deg, #ec4899, #f472b6); }
+        .stat-info .stat-num { font-size: 2.75rem; font-weight: 900; color: #1a1a2e; line-height: 1; }
+        .stat-info .stat-label { font-size: 1.125rem; color: #909399; margin-top: 0.625rem; font-weight: 600; }
+
+        .card {
+            background: #fff; border-radius: 1.25rem; box-shadow: var(--shadow);
+            margin-bottom: 1.5rem; overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            transform: translateY(-4px);
+        }
+        .card-header {
+            padding: 1.5rem 2rem; border-bottom: 1px solid #f0f0f0;
+            font-size: 1.375rem; font-weight: 800; color: #1a1a2e;
+        }
+        .card-body { padding: 2rem; }
+        .card-body.no-padding { padding: 0; }
+        .toolbar { display: flex; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+        .toolbar-left { display: flex; gap: 1rem; align-items: center; }
+
+        .setting-card {
+            background: #fff; border-radius: 1.25rem; padding: 2.25rem;
+            box-shadow: var(--shadow); margin-bottom: 1.625rem;
+        }
+        .setting-card h4 {
+            font-size: 1.5rem; font-weight: 800; margin-bottom: 1.75rem; color: #1a1a2e;
+        }
+        .theme-dots { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+        .theme-dot {
+            width: 4.75rem; height: 4.75rem; border-radius: 1.125rem;
+            cursor: pointer; border: 4px solid transparent;
+        }
+        .theme-dot.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 5px rgba(64,158,255,0.2);
+        }
+        .theme-dot::after {
+            content: '\2713'; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 1.75rem; color: white; font-weight: 900;
+        }
+        .theme-dot.active::after { transform: translate(-50%, -50%) scale(1); }
+
+        .slider-container { margin-top: 1.5rem; }
+        .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+        .slider-label { font-size: 1.25rem; font-weight: 700; color: #475569; }
+        .slider-value {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; padding: 0.5rem 1.5rem; border-radius: 1.5rem;
+            font-weight: 900; font-size: 1.375rem;
+        }
+
+        .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(18.75rem, 1fr)); gap: 1.5rem; }
+        .course-card {
+            background: #fff; padding: 1.75rem; border-radius: 1.125rem;
+            box-shadow: var(--shadow); position: relative; overflow: hidden;
+        }
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+            opacity: 0;
+        }
+        .course-card:hover::before {
+            animation: shimmer 1.5s ease-in-out;
+            opacity: 1;
+        }
+        .course-icon {
+            width: 4.5rem; height: 4.5rem; border-radius: 1.125rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.25rem; margin-bottom: 1.25rem; color: white;
+            transition: all 0.3s ease;
+        }
+        .course-card:hover .course-icon {
+            transform: scale(1.1) rotate(-5deg);
+        }
+        .course-name { font-size: 1.375rem; font-weight: 800; margin-bottom: 0.75rem; color: #1a1a2e; }
+        .course-teacher { color: #909399; font-size: 1.0625rem; margin-bottom: 1rem; }
+
+        .notification-list { display: flex; flex-direction: column; gap: 1.25rem; }
+        .notification-item {
+            background: linear-gradient(135deg, rgba(64,158,255,0.05), rgba(103,194,58,0.05));
+            padding: 1.5rem; border-radius: 1rem;
+            display: flex; gap: 1.25rem; align-items: flex-start;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .notification-item::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 0;
+            background: linear-gradient(180deg, #409EFF, #67C23A);
+            transition: height 0.3s ease;
+        }
+        .notification-item:hover::after {
+            height: 100%;
+        }
+        .notification-icon {
+            width: 4rem; height: 4rem; border-radius: 1rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: white; flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .notification-item:hover .notification-icon {
+            transform: scale(1.1) rotate(-5deg);
+        }
+        .notification-content { flex: 1; }
+        .notification-title { font-weight: 800; color: #1a1a2e; margin-bottom: 0.5rem; font-size: 1.1875rem; }
+        .notification-text { color: #909399; font-size: 1rem; line-height: 1.8; }
+        .notification-time { color: #c0c4cc; font-size: 0.875rem; margin-top: 0.625rem; }
+
+        .gradient-stat-item {
+            padding: 2rem; background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; border-radius: 1.25rem; margin-bottom: 1.5rem;
+            font-size: 1.375rem; font-weight: 700;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .gradient-stat-item span:last-child { font-size: 2.25rem; font-weight: 900; }
+
+        .calendar-container { background: #fff; padding: 2rem; border-radius: 1.125rem; box-shadow: var(--shadow); }
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.75rem; }
+        .calendar-month { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.75rem; }
+        .calendar-day { text-align: center; padding: 0.875rem; border-radius: 0.75rem; font-weight: 700; font-size: 1.0625rem; color: #909399; background: #f8fafc; }
+        .calendar-date { 
+            text-align: center; padding: 1.125rem 0.875rem; border-radius: 0.75rem;
+            font-weight: 600; cursor: pointer; font-size: 1.0625rem;
+            transition: all 0.2s ease;
+        }
+        .calendar-date:hover { 
+            background: rgba(64,158,255,0.1);
+            transform: scale(1.1);
+        }
+        .calendar-date.today { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .export-buttons { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+        .export-buttons .el-button {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .export-buttons .el-button:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        .info-card {
+            background: linear-gradient(135deg, rgba(64,158,255,0.05), rgba(103,194,58,0.05));
+            padding: 1.5rem; border-radius: 1rem; margin-top: 1.5rem;
+            font-size: 1.0625rem; line-height: 2;
+            transition: all 0.3s ease;
+        }
+        .info-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        @media (max-width: 1200px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+<div id="app" class="app-scale-container">
+    <div class="login-wrapper" v-if="!loggedIn">
+        <div class="login-card">
+            <div class="logo-area">
+                <div class="logo-icon">🎓</div>
+                <h2>智慧校园管理系统</h2>
+                <div class="subtitle">教师端 · 教务工作平台</div>
+            </div>
+            <el-input ref="loginUserInput" v-model="loginUser" placeholder="请输入教师账号" size="large" clearable @keyup.enter="focusPassword"></el-input>
+            <el-input ref="loginPwdInput" v-model="loginPwd" placeholder="请输入密码" size="large" type="password" show-password @keyup.enter="doLogin"></el-input>
+            <el-button type="primary" size="large" @click="doLogin" :loading="loginLoading">登 录 系 统</el-button>
+        </div>
+    </div>
+
+    <div class="app-layout" v-if="loggedIn">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">🎓</div>
+                <h3>智慧校园</h3>
+                <span class="role-tag">{{ userRole === 'teacher' ? '教师端' : '教务处' }}</span>
+            </div>
+            <nav class="nav-menu" v-if="userRole === 'teacher'">
+                <div class="menu-section">📊 数据中心</div>
+                <div class="nav-item" :class="{active:currentView==='dashboard'}" @click="currentView='dashboard'; loadDashboard()"><span class="nav-icon">📊</span><span>数据看板</span></div>
+                <div class="nav-item" :class="{active:currentView==='stat'}" @click="currentView='stat'"><span class="nav-icon">📈</span><span>数据统计</span></div>
+
+                <div class="menu-section">👥 教务管理</div>
+                <div class="nav-item" :class="{active:currentView==='student'}" @click="currentView='student'; loadStudents()"><span class="nav-icon">👨‍🎓</span><span>学生管理</span></div>
+                <div class="nav-item" :class="{active:currentView==='class'}" @click="currentView='class'; loadClasses()"><span class="nav-icon">🏫</span><span>班级管理</span></div>
+                <div class="nav-item" :class="{active:currentView==='course'}" @click="currentView='course'"><span class="nav-icon">📚</span><span>课程管理</span></div>
+                <div class="nav-item" :class="{active:currentView==='grade'}" @click="openGradePage"><span class="nav-icon">📝</span><span>成绩管理</span><span v-if="hasUnreadGrades" class="nav-badge">{{ unreadGradeCount }}</span></div>
+
+                <div class="menu-section">📋 日常办公</div>
+                <div class="nav-item" :class="{active:currentView==='attendance'}" @click="currentView='attendance'"><span class="nav-icon">✅</span><span>考勤管理</span></div>
+                <div class="nav-item" :class="{active:currentView==='notification'}" @click="openNotificationPage"><span class="nav-icon">📢</span><span>通知公告</span><span v-if="hasUnreadNotifications" class="nav-badge">{{ unreadCount }}</span></div>
+                <div class="nav-item" :class="{active:currentView==='calendar'}" @click="currentView='calendar'"><span class="nav-icon">📅</span><span>日程安排</span></div>
+
+                <div class="menu-section">⚙️ 系统工具</div>
+                <div class="nav-item" :class="{active:currentView==='export'}" @click="currentView='export'"><span class="nav-icon">📤</span><span>数据导出</span></div>
+                <div class="nav-item" :class="{active:currentView==='settings'}" @click="currentView='settings'"><span class="nav-icon">⚙️</span><span>系统设置</span></div>
+            </nav>
+            <nav class="nav-menu" v-else>
+                <div class="menu-section">📢 通知管理</div>
+                <div class="nav-item" :class="{active:currentView==='notification-manage'}" @click="currentView='notification-manage'"><span class="nav-icon">📢</span><span>发布通知</span></div>
+                <div class="nav-item" :class="{active:currentView==='notification-list'}" @click="currentView='notification-list'"><span class="nav-icon">📋</span><span>通知列表</span></div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="avatar">{{ userRole === 'teacher' ? '刘' : '教' }}</div>
+                <div class="user-info">
+                    <div class="user-name">{{ userRole === 'teacher' ? '刘昱善 老师' : '教务处管理员' }}</div>
+                    <div class="user-role">{{ userRole === 'teacher' ? '系统管理员' : '教务处' }}</div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="top-bar">
+                <div class="page-title">{{ viewTitle }}</div>
+                <div class="right-info">
+                    <span class="datetime">{{ nowStr }}</span>
+                    <el-button size="small" @click="doLogout" text>退出登录</el-button>
+                </div>
+            </header>
+            <div class="content-area">
+
+                <div v-if="currentView==='dashboard'" class="fade-enter">
+                    <div class="stats-row">
+                        <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-info"><div class="stat-num">{{ stats.totalStudents }}</div><div class="stat-label">学生总人数</div></div></div>
+                        <div class="stat-card"><div class="stat-icon">🏫</div><div class="stat-info"><div class="stat-num">{{ stats.totalClasses }}</div><div class="stat-label">班级数量</div></div></div>
+                        <div class="stat-card"><div class="stat-icon">👦</div><div class="stat-info"><div class="stat-num">{{ stats.maleCount }}</div><div class="stat-label">男生人数</div></div></div>
+                        <div class="stat-card"><div class="stat-icon">👧</div><div class="stat-info"><div class="stat-num">{{ stats.femaleCount }}</div><div class="stat-label">女生人数</div></div></div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+                        <div class="card">
+                            <div class="card-header">🏫 班级人数分布</div>
+                            <div class="card-body no-padding">
+                                <el-table :data="stats.classList" stripe style="width:100%;">
+                                    <el-table-column prop="className" label="班级名称"></el-table-column>
+                                    <el-table-column prop="teacher" label="班主任"></el-table-column>
+                                    <el-table-column prop="studentCount" label="学生人数" width="120"><template #default="s"><el-tag type="primary" effect="light">{{ s.row.studentCount }} 人</el-tag></template></el-table-column>
+                                </el-table>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">📈 数据概览</div>
+                            <div class="card-body">
+                                <div style="display:flex;flex-direction:column;gap:18px;">
+                                    <div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #f0f0f0;"><span style="color:#909399;">平均年龄</span><span style="font-weight:800;font-size:22px;color:#409EFF;">{{ stats.avgAge }} 岁</span></div>
+                                    <div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #f0f0f0;"><span style="color:#909399;">男女比例</span><span style="font-weight:800;font-size:22px;color:#409EFF;">{{ stats.maleCount }} : {{ stats.femaleCount }}</span></div>
+                                    <div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #f0f0f0;"><span style="color:#909399;">平均每班人数</span><span style="font-weight:800;font-size:22px;color:#409EFF;">{{ stats.totalClasses > 0 ? Math.round(stats.totalStudents/stats.totalClasses) : 0 }} 人</span></div>
+                                    <div style="display:flex;justify-content:space-between;padding:14px 0;"><span style="color:#909399;">当前时间</span><span style="font-weight:700;color:#303133;">{{ nowStr }}</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="currentView==='stat'" class="fade-enter">
+                    <div class="gradient-stat-item" style="background: linear-gradient(135deg, #3b82f6, #60a5fa);"><span>👥 总学生人数</span><span>{{ stats.totalStudents }} 人</span></div>
+                    <div class="gradient-stat-item" style="background: linear-gradient(135deg, #10b981, #34d399);"><span>🏫 开设班级数量</span><span>{{ stats.totalClasses }} 个</span></div>
+                    <div class="gradient-stat-item" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);"><span>👦 男生总数</span><span>{{ stats.maleCount }} 人</span></div>
+                    <div class="gradient-stat-item" style="background: linear-gradient(135deg, #ec4899, #f472b6);"><span>👧 女生总数</span><span>{{ stats.femaleCount }} 人</span></div>
+                </div>
+
+                <div v-if="currentView==='student'" class="fade-enter">
+                    <div class="card">
+                        <div class="card-header">👨‍🎓 学生列表</div>
+                        <div class="card-body">
+                            <div class="toolbar">
+                                <div class="toolbar-left">
+                                    <el-input v-model="stuSearch" placeholder="搜索学生姓名" clearable style="width:280px;" @keyup.enter="searchStudents" @clear="loadStudents"></el-input>
+                                    <el-button type="primary" @click="searchStudents">🔍 搜索</el-button>
+                                </div>
+                                <div style="margin-left:auto;">
+                                    <el-button type="success" @click="openStuDialog()" size="large">➕ 新增学生</el-button>
+                                </div>
+                            </div>
+                            <el-table :data="pagedStudents" stripe border style="width:100%;" v-loading="stuLoading">
+                                <el-table-column label="头像" width="130" align="center"><template #default="s"><img :src="avatars[(students.indexOf(s.row))%avatars.length]" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:4px solid #eef2f7;"></template></el-table-column>
+                                <el-table-column prop="sid" label="学号" width="90" align="center"></el-table-column>
+                                <el-table-column prop="sname" label="姓名" width="130"></el-table-column>
+                                <el-table-column prop="age" label="年龄" width="80" align="center"></el-table-column>
+                                <el-table-column prop="sex" label="性别" width="80" align="center"><template #default="s"><el-tag :type="s.row.sex==='男'?'primary':'danger'" effect="light" size="large">{{ s.row.sex }}</el-tag></template></el-table-column>
+                                <el-table-column prop="phone" label="联系电话" width="150"></el-table-column>
+                                <el-table-column prop="className" label="所属班级" width="170"></el-table-column>
+                                <el-table-column prop="teacher" label="班主任"></el-table-column>
+                                <el-table-column label="操作" width="200" align="center" fixed="right"><template #default="s"><el-button type="warning" size="large" @click="openStuDialog(s.row)" text>编辑</el-button><el-button type="danger" size="large" @click="deleteStudent(s.row.sid)" text>删除</el-button></template></el-table-column>
+                            </el-table>
+                            <div style="display:flex;justify-content:flex-end;margin-top:20px;"><el-pagination v-model:current-page="stuPage" :page-size="stuPageSize" :total="filteredStudents.length" layout="total, prev, pager, next, jumper" background size="large"></el-pagination></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="currentView==='class'" class="fade-enter">
+                    <div class="card">
+                        <div class="card-header">🏫 班级列表</div>
+                        <div class="card-body">
+                            <div style="margin-bottom:20px;text-align:right;"><el-button type="success" @click="openClassDialog()" size="large">➕ 新增班级</el-button></div>
+                            <el-table :data="classes" stripe border style="width:100%;" v-loading="classLoading">
+                                <el-table-column prop="cid" label="班级ID" width="90" align="center"></el-table-column>
+                                <el-table-column prop="className" label="班级名称" width="220"></el-table-column>
+                                <el-table-column prop="teacher" label="班主任" width="160"></el-table-column>
+                                <el-table-column prop="studentCount" label="学生人数" width="140" align="center"><template #default="s"><el-tag type="success" effect="light" size="large">{{ s.row.studentCount }} 人</el-tag></template></el-table-column>
+                                <el-table-column label="操作" align="center"><template #default="s"><el-button type="warning" size="large" @click="openClassDialog(s.row)" text>编辑</el-button><el-button type="danger" size="large" @click="deleteClass(s.row.cid)" text>删除</el-button></template></el-table-column>
+                            </el-table>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="currentView==='course'" class="fade-enter">
+                    <div class="card">
+                        <div class="card-header">📚 课程管理</div>
+                        <div class="card-body">
+                            <div class="toolbar">
+                                <div class="toolbar-left">
+                                    <el-input v-model="courseSearch" placeholder="搜索课程名称或教师" clearable style="width:280px;" @keyup.enter="searchCourses" @clear="searchCourses"></el-input>
+                                    <el-select v-model="courseTypeFilter" placeholder="课程类型" clearable style="width:140px;" @change="searchCourses">
+                                        <el-option label="必修课" value="必修课"></el-option>
+                                        <el-option label="选修课" value="选修课"></el-option>
+                                        <el-option label="实验课" value="实验课"></el-option>
+                                    </el-select>
+                                    <el-button type="primary" @click="searchCourses">🔍 搜索</el-button>
+                                </div>
+                                <div style="margin-left:auto;">
+                                    <el-button type="success" @click="openCourseDialog()" size="large">➕ 新增课程</el-button>
+                                </div>
+                            </div>
+                            <el-table :data="filteredCourseData" stripe border style="width:100%;">
+                                <el-table-column prop="courseName" label="课程名称" width="180"></el-table-column>
+                                <el-table-column prop="teacher" label="授课教师" width="140"></el-table-column>
+                                <el-table-column prop="type" label="课程类型" width="120" align="center">
+                                    <template #default="c">
+                                        <el-tag :type="c.row.type==='必修课'?'primary':c.row.type==='选修课'?'success':'warning'" size="large" effect="light">{{ c.row.type }}</el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="credits" label="学分" width="100" align="center"></el-table-column>
+                                <el-table-column prop="schedule" label="上课时间" width="180"></el-table-column>
+                                <el-table-column prop="location" label="上课地点" width="160"></el-table-column>
+                                <el-table-column prop="enrolledCount" label="选课人数" width="120" align="center">
+                                    <template #default="c">
+                                        <el-tag type="info" size="large" effect="light">{{ c.row.enrolledCount }} 人</el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="180" align="center">
+                                    <template #default="c">
+                                        <el-button type="warning" size="large" @click="openCourseDialog(c.row)" text>编辑</el-button>
+                                        <el-button type="danger" size="large" @click="deleteCourse(c.row)" text>删除</el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="currentView==='grade'" class="fade-enter">
+                    <div class="card">
+                        <div class="card-header">📝 成绩管理</div>
+                        <div class="card-body">
+                            <div class="toolbar">
+                                <div class="toolbar-left">
+                                    <el-input v-model="gradeSearch" placeholder="搜索学生姓名" clearable style="width:280px;" @keyup.enter="searchGrades" @clear="searchGrades"></el-input>
+                                    <el-select v-model="gradeSubjectFilter" placeholder="选择科目" clearable style="width:180px;" @change="searchGrades">
+                                        <el-option label="Java程序设计" value="Java程序设计"></el-option>
+                                        <el-option label="数据结构" value="数据结构"></el-option>
+                                        <el-option label="Web开发" value="Web开发"></el-option>
+                                        <el-option label="高等数学" value="高等数学"></el-option>
+                                        <el-option label="数据库原理" value="数据库原理"></el-option>
+                                    </el-select>
+                                    <el-button type="primary" @click="searchGrades">🔍 搜索</el-button>
+                                </div>
+                                <div style="margin-left:auto;">
+                                    <el-button type="success" @click="openGradeDialog()" size="large">➕ 新增成绩</el-button>
+                                </div>
+                            </div>
+                            <el-table :data="filteredGradeData" stripe border style="width:100%;">
+                                <el-table-column label="学生" width="120" align="center"><template #default="g"><img :src="g.row.avatar" style="width:60px;height:60px;border-radius:50%;border:3px solid #eef2f7;"></template></el-table-column>
+                                <el-table-column prop="name" label="姓名" width="140"></el-table-column>
+                                <el-table-column prop="subject" label="科目" width="160"></el-table-column>
+                                <el-table-column prop="score" label="分数" width="100" align="center"><template #default="g"><el-tag :type="g.row.score>=90?'success':g.row.score>=80?'primary':g.row.score>=60?'warning':'danger'" size="large" effect="light">{{ g.row.score }}</el-tag></template></el-table-column>
+                                <el-table-column prop="level" label="等级" width="120" align="center"><template #default="g"><el-tag :type="g.row.level==='优秀'?'success':g.row.level==='良好'?'primary':g.row.level==='及格'?'warning':'danger'" size="large" effect="light">{{ g.row.level }}</el-tag></template></el-table-column>
+                                <el-table-column label="操作" width="180" align="center"><template #default="g"><el-button type="warning" size="large" @click="openGradeDialog(g.row)" text>编辑</el-button><el-button type="danger" size="large" @click="deleteGrade(g.row)" text>删除</el-button></template></el-table-column>
+                            </el-table>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="currentView==='attendance'" class="fade-enter">
+                    <div class="card">
+                        <div class="card-header">✅ 考勤管理</div>
+                        <div class="card-body">
+                            <div class="toolbar">
+                                <div class="toolbar-left">
+                                    <el-input v-model="attendanceSearch" placeholder="搜索学生姓名" clearable style="width:280px;" @keyup.enter="searchAttendance" @clear="searchAttendance"></el-input>
+                                    <el-date-picker v-model="attendanceDateFilter" type="date" placeholder="选择日期" clearable style="width:180px;" @change="searchAttendance" value-format="YYYY-MM-DD"></el-date-picker>
+                                    <el-select v-model="attendanceStatusFilter" placeholder="考勤状态" clearable style="width:140px;" @change="searchAttendance">
+                                        <el-option label="出勤" value="出勤"></el-option>
+                                        <el-option label="迟到" value="迟到"></el-option>
+                                        <el-option label="早退" value="早退"></el-option>
+                                        <el-option label="缺勤" value="缺勤"></el-option>
+                                        <el-option label="请假" value="请假"></el-option>
+                                    </el-select>
+                                    <el-button type="primary" @click="searchAttendance">🔍 搜索</el-button>
+                                </div>
+                                <div style="margin-left:auto;">
+                                    <el-button type="success" @click="openAttendanceDialog()" size="large">➕ 新增考勤</el-button>
+                                </div>
+                            </div>
+                            <el-table :data="filteredAttendanceData" stripe border style="width:100%;">
+                                <el-table-column prop="date" label="日期" width="140" align="center"></el-table-column>
+                                <el-table-column prop="name" label="学生" width="140"></el-table-column>
+                                <el-table-column prop="className" label="班级" width="160"></el-table-column>
+                                <el-table-column prop="status" label="状态" width="120" align="center"><template #default="a"><el-tag :type="a.row.status==='出勤'?'success':a.row.status==='迟到'||a.row.status==='早退'?'warning':'danger'" size="large" effect="light">{{ a.row.status }}</el-tag></template></el-table-column>
+                                <el-table-column prop="remark" label="备注"></el-table-column>
+                                <el-table-column label="操作" width="180" align="center"><template #default="a"><el-button type="warning" size="large" @click="openAttendanceDialog(a.row)" text>编辑</el-button><el-button type="danger" size="large" @click="deleteAttendance(a.row)" text>删除</el-button></template></el-table-column>
+                            </el-table>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="currentView==='notification'" class="fade-enter">
+                    <div class="card">
+                        <div class="card-header">📢 通知公告</div>
+                        <div class="card-body">
+                            <div class="notification-list">
+                                <div v-for="notif in notifications" :key="notif.id" class="notification-item">
+                                    <div class="notification-icon" :style="getNotificationIconStyle(notif.type)">
+                                        {{ getNotificationIcon(notif.type) }}
+                                    </div>
+                                    <div class="notification-content">
+                                        <div class="notification-title">
+                                            {{ notif.title }}
+                                            <el-tag v-if="notif.isImportant === 1" type="danger" size="small" style="margin-left: 10px;">重要</el-tag>
+                                        </div>
+                                        <div class="notification-text">{{ notif.content }}</div>
+                                        <div class="notification-time">
+                                            <span>{{ formatDateTime(notif.publishTime) }}</span>
+                                            <span style="margin-left: 20px;">发布人：{{ notif.publisher }}</span>
+                                            <span style="margin-left: 20px;">类型：{{ notif.type }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div v-if="notifications.length === 0" style="text-align: center; padding: 40px; color: #909399;">
+                                    暂无通知
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 教务处端 - 发布通知 -->
+                <div v-if="currentView==='notification-manage'" class="fade-enter">
+                    <div class="card">
+                        <div class="card-header">📢 发布新通知</div>
+                        <div class="card-body">
+                            <el-form :model="notificationForm" label-width="100px" size="large">
+                                <el-form-item label="通知标题">
+                                    <el-input v-model="notificationForm.title" placeholder="请输入通知标题" size="large"></el-input>
+                                </el-form-item>
+                                <el-form-item label="通知内容">
+                                    <el-input v-model="notificationForm.content" type="textarea" :rows="8" placeholder="请输入通知内容" size="large"></el-input>
+                                </el-form-item>
+                                <el-form-item label="通知类型">
+                                    <el-select v-model="notificationForm.type" placeholder="请选择通知类型" style="width:100%;" size="large">
+                                        <el-option label="教学通知" value="教学通知"></el-option>
+                                        <el-option label="活动通知" value="活动通知"></el-option>
+                                        <el-option label="系统通知" value="系统通知"></el-option>
+                                        <el-option label="紧急通知" value="紧急通知"></el-option>
+                                    </el-select>
+                                </el-form-item>
+                                <el-form-item label="是否重要">
+                                    <el-switch v-model="notificationForm.isImportant" :active-value="1" :inactive-value="0"></el-switch>
+                                </el-form-item>
+                                <el-form-item>
+                                    <el-button type="primary" @click="publishNotification" :loading="notificationPublishing" size="large">📤 发布通知</el-button>
+                                    <el-button @click="resetNotificationForm" size="large">重置</el-button>
+                                </el-form-item>
+                            </el-form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 教务处端 - 通知列表 -->
+                <div v-if="currentView==='notification-list'" class="fade-enter">
+                    <div class="card">
+                        <div class="card-header">📋 已发布通知列表</div>
+                        <div class="card-body">
+                            <el-table :data="notifications" stripe border style="width:100%;">
+                                <el-table-column prop="id" label="ID" width="80" align="center"></el-table-column>
+                                <el-table-column prop="title" label="标题" min-width="200"></el-table-column>
+                                <el-table-column prop="type" label="类型" width="120" align="center">
+                                    <template #default="scope">
+                                        <el-tag :type="getNotificationTagType(scope.row.type)" size="large">{{ scope.row.type }}</el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="isImportant" label="重要性" width="100" align="center">
+                                    <template #default="scope">
+                                        <el-tag v-if="scope.row.isImportant === 1" type="danger" size="large">重要</el-tag>
+                                        <el-tag v-else type="info" size="large">普通</el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="publisher" label="发布人" width="120" align="center"></el-table-column>
+                                <el-table-column prop="publishTime" label="发布时间" width="180" align="center">
+                                    <template #default="scope">{{ formatDateTime(scope.row.publishTime) }}</template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="180" align="center" fixed="right">
+                                    <template #default="scope">
+                                        <el-button type="warning" size="large" @click="editNotification(scope.row)" text>编辑</el-button>
+                                        <el-button type="danger" size="large" @click="deleteNotificationItem(scope.row.id)" text>删除</el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="currentView==='calendar'" class="fade-enter">
+                    <div class="card">
+                        <div class="card-header">📅 日程安排</div>
+                        <div class="card-body">
+                            <div class="calendar-container">
+                                <div class="calendar-header">
+                                    <el-button @click="prevMonth">← 上月</el-button>
+                                    <div class="calendar-month">{{ calendarYear }}年{{ calendarMonth + 1 }}月</div>
+                                    <el-button @click="nextMonth">下月 →</el-button>
+                                </div>
+                                <div class="calendar-grid">
+                                    <div class="calendar-day">日</div><div class="calendar-day">一</div><div class="calendar-day">二</div><div class="calendar-day">三</div><div class="calendar-day">四</div><div class="calendar-day">五</div><div class="calendar-day">六</div>
+                                </div>
+                                <div class="calendar-grid">
+                                    <div v-for="date in calendarDates" :key="date.day" class="calendar-date" :class="{today: date.isToday}">{{ date.day }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="currentView==='export'" class="fade-enter">
+                    <div class="card">
+                        <div class="card-header">📤 数据导出</div>
+                        <div class="card-body">
+                            <div class="export-buttons">
+                                <el-button type="primary" size="large" @click="exportData('student')" style="height:56px;font-size:18px;padding:0 36px;">👥 导出学生数据</el-button>
+                                <el-button type="success" size="large" @click="exportData('class')" style="height:56px;font-size:18px;padding:0 36px;">🏫 导出班级数据</el-button>
+                                <el-button type="warning" size="large" @click="exportData('grade')" style="height:56px;font-size:18px;padding:0 36px;">📝 导出成绩数据</el-button>
+                                <el-button type="info" size="large" @click="exportData('all')" style="height:56px;font-size:18px;padding:0 36px;">📦 导出全部数据</el-button>
+                            </div>
+                            <div class="info-card" style="margin-top:32px;">
+                                <p><strong>💡 提示：</strong>导出的数据将以Excel格式保存，包含完整的学生信息、成绩记录等。</p>
+                                <p><strong>📊 支持格式：</strong>Excel (.xlsx)、CSV (.csv)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="currentView==='settings'" class="fade-enter">
+                    <div class="setting-card">
+                        <h4>🎨 系统主题（8种炫酷配色）</h4>
+                        <div class="theme-dots">
+                            <div class="theme-dot" :class="{active:theme==='light'}" style="background: linear-gradient(135deg, #fff, #f0f2f5);" @click="setTheme('light','#409EFF','#67C23A')" title="明亮默认"></div>
+                            <div class="theme-dot" :class="{active:theme==='blue'}" style="background: linear-gradient(135deg, #e8f4fd, #409EFF);" @click="setTheme('blue','#1e40af','#3b82f6')" title="蓝色海洋"></div>
+                            <div class="theme-dot" :class="{active:theme==='warm'}" style="background: linear-gradient(135deg, #fef7ed, #E6A23C);" @click="setTheme('warm','#c2410c','#f59e0b')" title="暖色活力"></div>
+                            <div class="theme-dot" :class="{active:theme==='green'}" style="background: linear-gradient(135deg, #f0f9f0, #67C23A);" @click="setTheme('green','#15803d','#22c55e')" title="清新自然"></div>
+                            <div class="theme-dot" :class="{active:theme==='purple'}" style="background: linear-gradient(135deg, #f5f3ff, #8b5cf6);" @click="setTheme('purple','#6d28d9','#a855f7')" title="神秘紫色"></div>
+                            <div class="theme-dot" :class="{active:theme==='pink'}" style="background: linear-gradient(135deg, #fdf2f8, #ec4899);" @click="setTheme('pink','#be185d','#f472b6')" title="浪漫粉色"></div>
+                            <div class="theme-dot" :class="{active:theme==='orange'}" style="background: linear-gradient(135deg, #fff7ed, #f97316);" @click="setTheme('orange','#c2410c','#fb923c')" title="活力橙色"></div>
+                            <div class="theme-dot" :class="{active:theme==='cyan'}" style="background: linear-gradient(135deg, #ecfeff, #06b6d4);" @click="setTheme('cyan','#0e7490','#22d3ee')" title="科技青色"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-card">
+                        <h4>🔤 字体大小调整</h4>
+                        <div class="slider-container">
+                            <div class="slider-header">
+                                <span class="slider-label">页面字体大小</span>
+                                <span class="slider-value">{{ fontSize }}px</span>
+                            </div>
+                            <el-slider v-model="fontSize" :min="12" :max="24" :step="1" @change="applyFontSize"></el-slider>
+                        </div>
+                    </div>
+
+                    <div class="setting-card">
+                        <h4>📋 系统信息</h4>
+                        <el-descriptions :column="2" border size="large">
+                            <el-descriptions-item label="系统名称">智慧校园管理系统</el-descriptions-item>
+                            <el-descriptions-item label="版本号"><span style="background:linear-gradient(135deg,#409EFF,#67C23A);color:white;padding:8px 20px;border-radius:24px;font-size:14px;font-weight:800;">v3.0 豪华版</span></el-descriptions-item>
+                            <el-descriptions-item label="开发者">刘昱善</el-descriptions-item>
+                            <el-descriptions-item label="技术栈">Spring Boot + MyBatis + Vue 3 + Element Plus</el-descriptions-item>
+                            <el-descriptions-item label="数据库">MySQL</el-descriptions-item>
+                            <el-descriptions-item label="最后更新">2024年5月</el-descriptions-item>
+                        </el-descriptions>
+                    </div>
+
+                    <div class="setting-card">
+                        <h4>🔐 账号信息</h4>
+                        <el-descriptions :column="1" border size="large">
+                            <el-descriptions-item label="当前账号">liuyushan</el-descriptions-item>
+                            <el-descriptions-item label="登录状态"><el-tag type="success" size="large">✅ 已登录</el-tag></el-descriptions-item>
+                            <el-descriptions-item label="权限级别">系统管理员</el-descriptions-item>
+                            <el-descriptions-item label="登录时间">2024-05-15 08:00</el-descriptions-item>
+                        </el-descriptions>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <el-dialog v-model="stuDialogVisible" :title="stuIsEdit?'编辑学生信息':'新增学生'" width="580px" destroy-on-close>
+        <el-form :model="stuForm" label-width="100px" size="large">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                <el-form-item label="姓名"><el-input v-model="stuForm.sname" placeholder="请输入姓名" size="large"></el-input></el-form-item>
+                <el-form-item label="年龄"><el-input-number v-model="stuForm.age" :min="1" :max="99" style="width:100%;" size="large"></el-input-number></el-form-item>
+                <el-form-item label="性别"><el-select v-model="stuForm.sex" style="width:100%;" size="large"><el-option label="男" value="男"></el-option><el-option label="女" value="女"></el-option></el-select></el-form-item>
+                <el-form-item label="电话"><el-input v-model="stuForm.phone" placeholder="请输入电话" size="large"></el-input></el-form-item>
+                <el-form-item label="班级"><el-input v-model="stuForm.className" placeholder="请输入班级名称" size="large"></el-input></el-form-item>
+            </div>
+        </el-form>
+        <template #footer><el-button @click="stuDialogVisible=false" size="large">取消</el-button><el-button type="primary" @click="saveStudent" :loading="stuSaving" size="large">保存</el-button></template>
+    </el-dialog>
+
+    <el-dialog v-model="classDialogVisible" :title="classIsEdit?'编辑班级信息':'新增班级'" width="500px" destroy-on-close>
+        <el-form :model="classForm" label-width="100px" size="large">
+            <el-form-item label="班级名称"><el-input v-model="classForm.className" placeholder="请输入班级名称" size="large"></el-input></el-form-item>
+            <el-form-item label="班主任"><el-input v-model="classForm.teacher" placeholder="请输入班主任姓名" size="large"></el-input></el-form-item>
+        </el-form>
+        <template #footer><el-button @click="classDialogVisible=false" size="large">取消</el-button><el-button type="primary" @click="saveClass" :loading="classSaving" size="large">保存</el-button></template>
+    </el-dialog>
+
+    <el-dialog v-model="gradeDialogVisible" :title="gradeIsEdit?'编辑成绩信息':'新增成绩'" width="520px" destroy-on-close>
+        <el-form :model="gradeForm" label-width="100px" size="large">
+            <el-form-item label="学生姓名"><el-input v-model="gradeForm.name" placeholder="请输入学生姓名" size="large"></el-input></el-form-item>
+            <el-form-item label="科目">
+                <el-select v-model="gradeForm.subject" placeholder="请选择科目" style="width:100%;" size="large">
+                    <el-option label="Java程序设计" value="Java程序设计"></el-option>
+                    <el-option label="数据结构" value="数据结构"></el-option>
+                    <el-option label="Web开发" value="Web开发"></el-option>
+                    <el-option label="高等数学" value="高等数学"></el-option>
+                    <el-option label="数据库原理" value="数据库原理"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="分数"><el-input-number v-model="gradeForm.score" :min="0" :max="100" style="width:100%;" size="large"></el-input-number></el-form-item>
+        </el-form>
+        <template #footer><el-button @click="gradeDialogVisible=false" size="large">取消</el-button><el-button type="primary" @click="saveGrade" :loading="gradeSaving" size="large">保存</el-button></template>
+    </el-dialog>
+
+    <el-dialog v-model="attendanceDialogVisible" :title="attendanceIsEdit?'编辑考勤信息':'新增考勤'" width="520px" destroy-on-close>
+        <el-form :model="attendanceForm" label-width="100px" size="large">
+            <el-form-item label="日期"><el-date-picker v-model="attendanceForm.date" type="date" placeholder="请选择日期" style="width:100%;" size="large" value-format="YYYY-MM-DD"></el-date-picker></el-form-item>
+            <el-form-item label="学生姓名"><el-input v-model="attendanceForm.name" placeholder="请输入学生姓名" size="large"></el-input></el-form-item>
+            <el-form-item label="班级">
+                <el-select v-model="attendanceForm.className" placeholder="请选择班级" style="width:100%;" size="large">
+                    <el-option v-for="cls in classes" :key="cls.cid" :label="cls.className" :value="cls.className"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="考勤状态">
+                <el-select v-model="attendanceForm.status" placeholder="请选择状态" style="width:100%;" size="large">
+                    <el-option label="出勤" value="出勤"></el-option>
+                    <el-option label="迟到" value="迟到"></el-option>
+                    <el-option label="早退" value="早退"></el-option>
+                    <el-option label="缺勤" value="缺勤"></el-option>
+                    <el-option label="请假" value="请假"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="备注"><el-input v-model="attendanceForm.remark" type="textarea" :rows="3" placeholder="请输入备注信息" size="large"></el-input></el-form-item>
+        </el-form>
+        <template #footer><el-button @click="attendanceDialogVisible=false" size="large">取消</el-button><el-button type="primary" @click="saveAttendance" :loading="attendanceSaving" size="large">保存</el-button></template>
+    </el-dialog>
+
+    <el-dialog v-model="courseDialogVisible" :title="courseIsEdit?'编辑课程信息':'新增课程'" width="600px" destroy-on-close>
+        <el-form :model="courseForm" label-width="100px" size="large">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                <el-form-item label="课程名称"><el-input v-model="courseForm.courseName" placeholder="请输入课程名称" size="large"></el-input></el-form-item>
+                <el-form-item label="授课教师"><el-input v-model="courseForm.teacher" placeholder="请输入授课教师" size="large"></el-input></el-form-item>
+                <el-form-item label="课程类型">
+                    <el-select v-model="courseForm.type" placeholder="请选择课程类型" style="width:100%;" size="large">
+                        <el-option label="必修课" value="必修课"></el-option>
+                        <el-option label="选修课" value="选修课"></el-option>
+                        <el-option label="实验课" value="实验课"></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="学分"><el-input-number v-model="courseForm.credits" :min="1" :max="6" style="width:100%;" size="large"></el-input-number></el-form-item>
+                <el-form-item label="上课时间"><el-input v-model="courseForm.schedule" placeholder="如：周一 8:00-11:30" size="large"></el-input></el-form-item>
+                <el-form-item label="上课地点"><el-input v-model="courseForm.location" placeholder="如：教学楼A301" size="large"></el-input></el-form-item>
+            </div>
+        </el-form>
+        <template #footer><el-button @click="courseDialogVisible=false" size="large">取消</el-button><el-button type="primary" @click="saveCourse" :loading="courseSaving" size="large">保存</el-button></template>
+    </el-dialog>
+
+    <!-- 通知编辑对话框 -->
+    <el-dialog v-model="notificationEditDialogVisible" :title="notificationIsEdit?'编辑通知':'发布新通知'" width="600px" destroy-on-close>
+        <el-form :model="notificationForm" label-width="100px" size="large">
+            <el-form-item label="通知标题">
+                <el-input v-model="notificationForm.title" placeholder="请输入通知标题" size="large"></el-input>
+            </el-form-item>
+            <el-form-item label="通知内容">
+                <el-input v-model="notificationForm.content" type="textarea" :rows="8" placeholder="请输入通知内容" size="large"></el-input>
+            </el-form-item>
+            <el-form-item label="通知类型">
+                <el-select v-model="notificationForm.type" placeholder="请选择通知类型" style="width:100%;" size="large">
+                    <el-option label="教学通知" value="教学通知"></el-option>
+                    <el-option label="活动通知" value="活动通知"></el-option>
+                    <el-option label="系统通知" value="系统通知"></el-option>
+                    <el-option label="紧急通知" value="紧急通知"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="是否重要">
+                <el-switch v-model="notificationForm.isImportant" :active-value="1" :inactive-value="0"></el-switch>
+            </el-form-item>
+        </el-form>
+        <template #footer>
+            <el-button @click="notificationEditDialogVisible=false" size="large">取消</el-button>
+            <el-button type="primary" @click="saveNotification" :loading="notificationPublishing" size="large">保存</el-button>
+        </template>
+    </el-dialog>
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://unpkg.com/element-plus"></script>
+<script>
+const { createApp, ref, reactive, computed, onMounted } = Vue;
+const app = createApp({
+    setup() {
+        const loggedIn = ref(false);
+        const loginUser = ref('');
+        const loginPwd = ref('');
+        const loginLoading = ref(false);
+        const loginUserInput = ref(null);
+        const loginPwdInput = ref(null);
+        const userRole = ref('teacher'); // 'teacher' 或 'admin'
+        const currentView = ref('dashboard');
+        const viewTitle = computed(() => ({ 
+            dashboard:'📊 数据看板', 
+            stat:'📈 数据统计', 
+            student:'👨‍🎓 学生管理', 
+            class:'🏫 班级管理', 
+            course:'📚 课程管理', 
+            grade:'📝 成绩管理', 
+            attendance:'✅ 考勤管理', 
+            notification:'📢 通知公告', 
+            calendar:'📅 日程安排', 
+            export:'📤 数据导出', 
+            settings:'⚙️ 系统设置' 
+        }[currentView.value] || '数据看板'));
+        
+        const nowStr = ref('');
+        const updateTime = () => { 
+            const d = new Date(); 
+            nowStr.value = d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+
+                        String(d.getHours()).padStart(2,'0')+':'+
+                        String(d.getMinutes()).padStart(2,'0')+':'+
+                        String(d.getSeconds()).padStart(2,'0'); 
+        }; 
+        setInterval(updateTime, 1000); 
+        updateTime();
+
+        const stats = computed(() => {
+            const totalStudents = students.value.length;
+            const totalClasses = classes.value.length;
+            const maleCount = students.value.filter(s => s.sex === '男').length;
+            const femaleCount = students.value.filter(s => s.sex === '女').length;
+            const totalAge = students.value.reduce((sum, s) => sum + s.age, 0);
+            const avgAge = totalStudents > 0 ? (totalAge / totalStudents).toFixed(1) : 0;
+            
+            // 计算每个班级的实际学生人数
+            const classList = classes.value.map(cls => {
+                const count = students.value.filter(s => s.className === cls.className).length;
+                return { ...cls, studentCount: count };
+            });
+            
+            return {
+                totalStudents,
+                totalClasses,
+                maleCount,
+                femaleCount,
+                avgAge: parseFloat(avgAge),
+                classList
+            };
+        });
+
+        const students = ref([
+            {sid:1001,sname:'张三',age:18,sex:'男',phone:'13812345678',className:'计算机1班',teacher:'张伟'},
+            {sid:1002,sname:'李四',age:19,sex:'女',phone:'13987654321',className:'软件2班',teacher:'李娜'},
+            {sid:1003,sname:'王五',age:18,sex:'男',phone:'13654321678',className:'网络1班',teacher:'王强'},
+            {sid:1004,sname:'赵六',age:19,sex:'女',phone:'13765432189',className:'计算机2班',teacher:'赵敏'},
+            {sid:1005,sname:'钱七',age:18,sex:'男',phone:'13543218901',className:'软件1班',teacher:'刘洋'},
+            {sid:1006,sname:'孙八',age:20,sex:'男',phone:'13432189012',className:'大数据班',teacher:'陈静'},
+            {sid:1007,sname:'周九',age:19,sex:'女',phone:'13321890123',className:'计算机1班',teacher:'张伟'},
+            {sid:1008,sname:'吴十',age:18,sex:'男',phone:'13218901234',className:'软件2班',teacher:'李娜'},
+            {sid:1009,sname:'郑一',age:19,sex:'女',phone:'13109876543',className:'网络1班',teacher:'王强'},
+            {sid:1010,sname:'王二',age:20,sex:'男',phone:'13098765432',className:'计算机2班',teacher:'赵敏'}
+        ]);
+        const stuSearch = ref('');
+        const stuPage = ref(1);
+        const stuPageSize = ref(8);
+        const stuLoading = ref(false);
+        const stuDialogVisible = ref(false);
+        const stuIsEdit = ref(false);
+        const stuForm = reactive({ sname:'', age:18, sex:'男', phone:'', className:'' });
+        const avatars = Array.from({length:30},(_,i)=>`https://picsum.photos/id/${[237,1012,1027,1062,1074,1084,188,338,433,453,62,64,76,77,91,15,16,19,20,22,26,33,40,42,54,60,65,80,83,90][i%30]}/200/200`);
+        
+        // 过滤后的学生数据
+        const filteredStudents = computed(() => {
+            if (!stuSearch.value.trim()) {
+                return students.value;
+            }
+            const keyword = stuSearch.value.trim().toLowerCase();
+            return students.value.filter(s => 
+                s.sname.toLowerCase().includes(keyword) || 
+                String(s.sid).includes(keyword)
+            );
+        });
+        
+        const pagedStudents = computed(() => { 
+            const start = (stuPage.value-1)*stuPageSize.value; 
+            return filteredStudents.value.slice(start, start+stuPageSize.value); 
+        });
+
+        const classes = ref([
+            {cid:1,className:'计算机1班',teacher:'张伟',studentCount:2},
+            {cid:2,className:'软件2班',teacher:'李娜',studentCount:2},
+            {cid:3,className:'网络1班',teacher:'王强',studentCount:2},
+            {cid:4,className:'计算机2班',teacher:'赵敏',studentCount:2},
+            {cid:5,className:'软件1班',teacher:'刘洋',studentCount:1},
+            {cid:6,className:'大数据班',teacher:'陈静',studentCount:1}
+        ]);
+        const classLoading = ref(false);
+        const classDialogVisible = ref(false);
+        const classIsEdit = ref(false);
+        const classForm = reactive({ className:'', teacher:'' });
+
+        const theme = ref('light');
+        const fontSize = ref(16);
+        const gradeData = ref([
+            { avatar:'https://picsum.photos/id/237/200/200', name:'张三', subject:'Java程序设计', score:92, level:'优秀' },
+            { avatar:'https://picsum.photos/id/1012/200/200', name:'李四', subject:'数据结构', score:85, level:'良好' },
+            { avatar:'https://picsum.photos/id/1027/200/200', name:'王五', subject:'Web开发', score:76, level:'中等' },
+            { avatar:'https://picsum.photos/id/237/200/200', name:'张三', subject:'高等数学', score:65, level:'及格' },
+            { avatar:'https://picsum.photos/id/1012/200/200', name:'李四', subject:'Java程序设计', score:78, level:'中等' },
+            { avatar:'https://picsum.photos/id/1027/200/200', name:'王五', subject:'数据库原理', score:45, level:'不及格' },
+            { avatar:'https://picsum.photos/id/1062/200/200', name:'赵六', subject:'Java程序设计', score:95, level:'优秀' },
+            { avatar:'https://picsum.photos/id/1074/200/200', name:'钱七', subject:'数据结构', score:88, level:'良好' },
+            { avatar:'https://picsum.photos/id/1084/200/200', name:'孙八', subject:'Web开发', score:52, level:'不及格' },
+            { avatar:'https://picsum.photos/id/188/200/200', name:'周九', subject:'高等数学', score:71, level:'中等' },
+            { avatar:'https://picsum.photos/id/338/200/200', name:'吴十', subject:'数据库原理', score:83, level:'良好' }
+        ]);
+        const gradeSearch = ref('');
+        const gradeSubjectFilter = ref('');
+        const gradeDialogVisible = ref(false);
+        const gradeIsEdit = ref(false);
+        const gradeSaving = ref(false);
+        const gradeForm = reactive({ name:'', subject:'', score:60 });
+        const gradesRead = ref(false); // 标记成绩是否已读
+        
+        // 计算未读成绩数量
+        const hasUnreadGrades = computed(() => {
+            return !gradesRead.value && gradeData.value.length > 0;
+        });
+        
+        const unreadGradeCount = computed(() => {
+            return gradesRead.value ? 0 : gradeData.value.length;
+        });
+        const filteredGradeData = computed(() => {
+            let result = gradeData.value;
+            if (gradeSearch.value.trim()) {
+                result = result.filter(g => g.name.includes(gradeSearch.value));
+            }
+            if (gradeSubjectFilter.value) {
+                result = result.filter(g => g.subject === gradeSubjectFilter.value);
+            }
+            return result;
+        });
+        const attendanceData = ref([
+            { date:'2026-05-13', name:'张三', className:'计算机1班', status:'出勤', remark:'正常' },
+            { date:'2026-05-13', name:'李四', className:'软件2班', status:'迟到', remark:'迟到10分钟' },
+            { date:'2026-05-12', name:'王五', className:'网络1班', status:'缺勤', remark:'未请假' },
+            { date:'2026-05-13', name:'赵六', className:'计算机2班', status:'出勤', remark:'正常' },
+            { date:'2026-05-12', name:'钱七', className:'软件1班', status:'请假', remark:'病假' },
+            { date:'2026-05-13', name:'孙八', className:'大数据班', status:'早退', remark:'早退20分钟' },
+            { date:'2026-05-12', name:'周九', className:'计算机1班', status:'出勤', remark:'正常' },
+            { date:'2026-05-13', name:'吴十', className:'软件2班', status:'出勤', remark:'正常' },
+            { date:'2026-05-12', name:'郑一', className:'网络1班', status:'迟到', remark:'迟到5分钟' },
+            { date:'2026-05-13', name:'王二', className:'计算机2班', status:'出勤', remark:'正常' }
+        ]);
+        const attendanceSearch = ref('');
+        const attendanceDateFilter = ref('');
+        const attendanceStatusFilter = ref('');
+        const attendanceDialogVisible = ref(false);
+        const attendanceIsEdit = ref(false);
+        const attendanceSaving = ref(false);
+        const attendanceForm = reactive({ date:'', name:'', className:'', status:'出勤', remark:'' });
+        const filteredAttendanceData = computed(() => {
+            let result = attendanceData.value;
+            if (attendanceSearch.value.trim()) {
+                result = result.filter(a => a.name.includes(attendanceSearch.value));
+            }
+            if (attendanceDateFilter.value) {
+                result = result.filter(a => a.date === attendanceDateFilter.value);
+            }
+            if (attendanceStatusFilter.value) {
+                result = result.filter(a => a.status === attendanceStatusFilter.value);
+            }
+            return result;
+        });
+
+        // 通知相关数据
+        const notifications = ref([]);
+        const notificationForm = reactive({ 
+            id: null,
+            title: '', 
+            content: '', 
+            type: '教学通知',
+            publisher: '教务处',
+            isImportant: 0 
+        });
+        const notificationPublishing = ref(false);
+        const notificationEditDialogVisible = ref(false);
+        const notificationIsEdit = ref(false);
+        const notificationsRead = ref(false); // 标记通知是否已读
+        
+        // 计算未读通知数量
+        const hasUnreadNotifications = computed(() => {
+            return !notificationsRead.value && notifications.value.length > 0;
+        });
+        
+        const unreadCount = computed(() => {
+            return notificationsRead.value ? 0 : notifications.value.length;
+        });
+
+        const courseData = ref([
+            { id: 1, courseName: 'Java程序设计', teacher: '张伟', type: '必修课', credits: 4, schedule: '周一 8:00-11:30', location: '教学楼A301', enrolledCount: 45 },
+            { id: 2, courseName: '数据结构', teacher: '李娜', type: '必修课', credits: 3, schedule: '周二 14:00-17:30', location: '教学楼B205', enrolledCount: 42 },
+            { id: 3, courseName: 'Web开发', teacher: '王强', type: '选修课', credits: 2, schedule: '周三 8:00-11:30', location: '实验楼C102', enrolledCount: 38 },
+            { id: 4, courseName: '高等数学', teacher: '赵敏', type: '必修课', credits: 5, schedule: '周四 8:00-11:30', location: '教学楼A101', enrolledCount: 50 },
+            { id: 5, courseName: '数据库原理', teacher: '陈静', type: '必修课', credits: 3, schedule: '周五 14:00-17:30', location: '实验楼C203', enrolledCount: 40 },
+            { id: 6, courseName: '操作系统', teacher: '刘洋', type: '必修课', credits: 4, schedule: '周一 14:00-17:30', location: '教学楼B301', enrolledCount: 44 },
+            { id: 7, courseName: '计算机网络', teacher: '孙丽', type: '选修课', credits: 2, schedule: '周三 14:00-17:30', location: '实验楼C105', enrolledCount: 35 },
+            { id: 8, courseName: '软件工程', teacher: '周杰', type: '选修课', credits: 3, schedule: '周二 8:00-11:30', location: '教学楼A402', enrolledCount: 32 },
+            { id: 9, courseName: 'Linux实验', teacher: '吴芳', type: '实验课', credits: 1, schedule: '周四 14:00-17:30', location: '实验楼D101', enrolledCount: 30 },
+            { id: 10, courseName: 'Python编程', teacher: '郑华', type: '选修课', credits: 2, schedule: '周五 8:00-11:30', location: '实验楼C205', enrolledCount: 48 }
+        ]);
+        const courseSearch = ref('');
+        const courseTypeFilter = ref('');
+        const courseDialogVisible = ref(false);
+        const courseIsEdit = ref(false);
+        const courseSaving = ref(false);
+        const courseForm = reactive({ courseName: '', teacher: '', type: '必修课', credits: 3, schedule: '', location: '', enrolledCount: 0 });
+        const filteredCourseData = computed(() => {
+            let result = courseData.value;
+            if (courseSearch.value.trim()) {
+                const keyword = courseSearch.value.trim().toLowerCase();
+                result = result.filter(c => c.courseName.toLowerCase().includes(keyword) || c.teacher.toLowerCase().includes(keyword));
+            }
+            if (courseTypeFilter.value) {
+                result = result.filter(c => c.type === courseTypeFilter.value);
+            }
+            return result;
+        });
+
+        const calendarYear = ref(new Date().getFullYear());
+        const calendarMonth = ref(new Date().getMonth());
+        const calendarDates = computed(() => {
+            const dates = [];
+            const firstDay = new Date(calendarYear.value, calendarMonth.value, 1);
+            const lastDay = new Date(calendarYear.value, calendarMonth.value + 1, 0);
+            const startWeek = firstDay.getDay();
+            for (let i = 0; i < startWeek; i++) dates.push({ day:'', isToday:false });
+            const today = new Date();
+            for (let i = 1; i <= lastDay.getDate(); i++) {
+                const isToday = i === today.getDate() && 
+                            calendarMonth.value === today.getMonth() && 
+                            calendarYear.value === today.getFullYear();
+                dates.push({ day:i, isToday });
+            }
+            return dates;
+        });
+        const prevMonth = () => { 
+            if (calendarMonth.value === 0) { calendarMonth.value = 11; calendarYear.value--; } 
+            else { calendarMonth.value--; } 
+        };
+        const nextMonth = () => { 
+            if (calendarMonth.value === 11) { calendarMonth.value = 0; calendarYear.value++; } 
+            else { calendarMonth.value++; } 
+        };
+        const exportData = async (type) => {
+            let url = '';
+            let fileName = '';
+            
+            switch(type) {
+                case 'student':
+                    url = '/api/export/students';
+                    fileName = '学生信息.xlsx';
+                    break;
+                case 'class':
+                    url = '/api/export/classes';
+                    fileName = '班级信息.xlsx';
+                    break;
+                case 'grade':
+                    url = '/api/export/grades';
+                    fileName = '成绩信息.xlsx';
+                    break;
+                case 'all':
+                    // 导出全部数据时，先导出学生数据
+                    url = '/api/export/students';
+                    fileName = '全部数据.xlsx';
+                    break;
+                default:
+                    ElementPlus.ElMessage.warning('未知的导出类型');
+                    return;
+            }
+            
+            try {
+                ElementPlus.ElMessage.info('正在生成Excel文件...');
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error('导出失败');
+                }
+                const blob = await response.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(downloadUrl);
+                document.body.removeChild(a);
+                ElementPlus.ElMessage.success('✅ 导出成功！文件已开始下载');
+            } catch (error) {
+                console.error('导出失败:', error);
+                ElementPlus.ElMessage.error('❌ 导出失败：' + error.message);
+            }
+        };
+
+        const focusPassword = () => {
+            // 聚焦到密码输入框
+            if (loginPwdInput.value) {
+                loginPwdInput.value.focus();
+            }
+        };
+
+        const doLogin = () => {
+            if (!loginUser.value.trim() || !loginPwd.value.trim()) {
+                ElementPlus.ElMessage.warning('请输入账号和密码');
+                return;
+            }
+            loginLoading.value = true;
+            setTimeout(() => {
+                // 教师端登录
+                if (loginUser.value.trim()==='liuyushan' && loginPwd.value.trim()==='358873') {
+                    loginLoading.value = false;
+                    userRole.value = 'teacher';
+                    ElementPlus.ElMessage.success({message:'✅ 身份验证成功，即将进入教师端系统',duration:2500});
+                    setTimeout(() => {
+                        loggedIn.value = true;
+                        ElementPlus.ElMessage.success({message:'🎉 登录成功！欢迎回来，刘老师',duration:3000});
+                    }, 1500);
+                } 
+                // 教务处端登录
+                else if (loginUser.value.trim()==='liuyushan' && loginPwd.value.trim()==='323478') {
+                    loginLoading.value = false;
+                    userRole.value = 'admin';
+                    ElementPlus.ElMessage.success({message:'✅ 身份验证成功，即将进入教务处系统',duration:2500});
+                    setTimeout(() => {
+                        loggedIn.value = true;
+                        currentView.value = 'notification-manage';
+                        ElementPlus.ElMessage.success({message:'🎉 登录成功！欢迎进入教务处管理系统',duration:3000});
+                    }, 1500);
+                } else {
+                    loginLoading.value = false;
+                    ElementPlus.ElMessage.error('❌ 密码或账号错误，请重新输入');
+                    loginPwd.value = '';
+                }
+            }, 600);
+        };
+        const doLogout = () => { 
+            loggedIn.value=false; loginUser.value=''; loginPwd.value=''; currentView.value='dashboard'; 
+            ElementPlus.ElMessage.success('已安全退出系统'); 
+        };
+        const loadStudents = () => { 
+            stuLoading.value = true; 
+            setTimeout(() => stuLoading.value = false, 500); 
+        };
+        const searchStudents = () => { 
+            // 重置到第一页
+            stuPage.value = 1;
+            if (!stuSearch.value.trim()) {
+                ElementPlus.ElMessage.info('已显示所有学生');
+            } else {
+                const count = filteredStudents.value.length;
+                if (count > 0) {
+                    ElementPlus.ElMessage.success(`找到 ${count} 个匹配的学生`);
+                } else {
+                    ElementPlus.ElMessage.warning('未找到匹配的学生');
+                }
+            }
+        };
+        const openStuDialog = (row) => { 
+            if (row) { 
+                stuIsEdit.value=true; 
+                Object.assign(stuForm, row); 
+            } else { 
+                stuIsEdit.value=false; 
+                Object.assign(stuForm, { sname:'', age:18, sex:'男', phone:'', className:'' }); 
+            } 
+            stuDialogVisible.value = true; 
+        };
+        const saveStudent = () => { 
+            ElementPlus.ElMessage.success(stuIsEdit.value?'✅ 修改成功！':'✅ 新增成功！'); 
+            stuDialogVisible.value=false; 
+        };
+        const deleteStudent = (sid) => { 
+            ElementPlus.ElMessageBox.confirm('确定要删除该学生吗？此操作不可恢复。','确认删除',{type:'warning'})
+            .then(() => ElementPlus.ElMessage.success('✅ 删除成功')) 
+            .catch(()=>{}); 
+        };
+        const loadClasses = () => { 
+            classLoading.value=true; 
+            setTimeout(() => classLoading.value = false, 500); 
+        };
+        const openClassDialog = (row) => { 
+            if (row) { 
+                classIsEdit.value=true; 
+                Object.assign(classForm, row); 
+            } else { 
+                classIsEdit.value=false; 
+                Object.assign(classForm, { className:'', teacher:'' }); 
+            } 
+            classDialogVisible.value=true; 
+        };
+        const saveClass = () => { 
+            ElementPlus.ElMessage.success(classIsEdit.value?'✅ 修改成功！':'✅ 新增成功！'); 
+            classDialogVisible.value=false; 
+        };
+        const deleteClass = (cid) => { 
+            ElementPlus.ElMessageBox.confirm('删除班级可能会影响该班级的学生数据。确定删除吗？','确认删除',{type:'warning'})
+            .then(() => ElementPlus.ElMessage.success('✅ 删除成功')) 
+            .catch(()=>{}); 
+        };
+        const searchGrades = () => {};
+        const getLevel = (score) => {
+            if (score >= 90) return '优秀';
+            if (score >= 80) return '良好';
+            if (score >= 60) return '及格';
+            return '不及格';
+        };
+        const openGradeDialog = (row) => {
+            if (row) {
+                gradeIsEdit.value = true;
+                Object.assign(gradeForm, { name: row.name, subject: row.subject, score: row.score });
+            } else {
+                gradeIsEdit.value = false;
+                Object.assign(gradeForm, { name: '', subject: '', score: 60 });
+            }
+            gradeDialogVisible.value = true;
+        };
+        const saveGrade = () => {
+            if (!gradeForm.name.trim() || !gradeForm.subject) {
+                ElementPlus.ElMessage.warning('请填写学生姓名和科目');
+                return;
+            }
+            gradeSaving.value = true;
+            setTimeout(() => {
+                gradeForm.level = getLevel(gradeForm.score);
+                gradeForm.avatar = `https://picsum.photos/id/${Math.floor(Math.random()*100)+200}/200/200`;
+                if (gradeIsEdit.value) {
+                    const idx = gradeData.value.findIndex(g => g.name === gradeForm.name && g.subject === gradeForm.subject);
+                    if (idx !== -1) {
+                        gradeData.value[idx] = { ...gradeForm, avatar: gradeData.value[idx].avatar };
+                    }
+                } else {
+                    gradeData.value.push({ ...gradeForm });
+                }
+                gradeSaving.value = false;
+                gradeDialogVisible.value = false;
+                ElementPlus.ElMessage.success(gradeIsEdit.value ? '✅ 修改成功！' : '✅ 新增成功！');
+            }, 500);
+        };
+        const deleteGrade = (row) => {
+            ElementPlus.ElMessageBox.confirm(`确定要删除 ${row.name} 的 ${row.subject} 成绩吗？`, '确认删除', { type: 'warning' })
+                .then(() => {
+                    gradeData.value = gradeData.value.filter(g => !(g.name === row.name && g.subject === row.subject));
+                    ElementPlus.ElMessage.success('✅ 删除成功');
+                })
+                .catch(() => {});
+        };
+        const searchAttendance = () => {};
+        const openAttendanceDialog = (row) => {
+            if (row) {
+                attendanceIsEdit.value = true;
+                Object.assign(attendanceForm, { date: row.date, name: row.name, className: row.className, status: row.status, remark: row.remark });
+            } else {
+                attendanceIsEdit.value = false;
+                const today = new Date().toISOString().split('T')[0];
+                Object.assign(attendanceForm, { date: today, name: '', className: '', status: '出勤', remark: '' });
+            }
+            attendanceDialogVisible.value = true;
+        };
+        const saveAttendance = () => {
+            if (!attendanceForm.name.trim() || !attendanceForm.className || !attendanceForm.date) {
+                ElementPlus.ElMessage.warning('请填写学生姓名、班级和日期');
+                return;
+            }
+            attendanceSaving.value = true;
+            setTimeout(() => {
+                if (attendanceIsEdit.value) {
+                    const idx = attendanceData.value.findIndex(a => a.date === attendanceForm.date && a.name === attendanceForm.name && a.className === attendanceForm.className);
+                    if (idx !== -1) {
+                        attendanceData.value[idx] = { ...attendanceForm };
+                    }
+                } else {
+                    attendanceData.value.push({ ...attendanceForm });
+                }
+                attendanceSaving.value = false;
+                attendanceDialogVisible.value = false;
+                ElementPlus.ElMessage.success(attendanceIsEdit.value ? '✅ 修改成功！' : '✅ 新增成功！');
+            }, 500);
+        };
+        const deleteAttendance = (row) => {
+            ElementPlus.ElMessageBox.confirm(`确定要删除 ${row.name} 在 ${row.date} 的考勤记录吗？`, '确认删除', { type: 'warning' })
+                .then(() => {
+                    attendanceData.value = attendanceData.value.filter(a => !(a.date === row.date && a.name === row.name && a.className === row.className));
+                    ElementPlus.ElMessage.success('✅ 删除成功');
+                })
+                .catch(() => {});
+        };
+
+        const searchCourses = () => {};
+        const openCourseDialog = (row) => {
+            if (row) {
+                courseIsEdit.value = true;
+                Object.assign(courseForm, { id: row.id, courseName: row.courseName, teacher: row.teacher, type: row.type, credits: row.credits, schedule: row.schedule, location: row.location, enrolledCount: row.enrolledCount });
+            } else {
+                courseIsEdit.value = false;
+                Object.assign(courseForm, { courseName: '', teacher: '', type: '必修课', credits: 3, schedule: '', location: '', enrolledCount: 0 });
+            }
+            courseDialogVisible.value = true;
+        };
+        const saveCourse = () => {
+            if (!courseForm.courseName.trim() || !courseForm.teacher.trim() || !courseForm.schedule.trim() || !courseForm.location.trim()) {
+                ElementPlus.ElMessage.warning('请填写课程名称、授课教师、上课时间和上课地点');
+                return;
+            }
+            courseSaving.value = true;
+            setTimeout(() => {
+                if (courseIsEdit.value) {
+                    const idx = courseData.value.findIndex(c => c.id === courseForm.id);
+                    if (idx !== -1) {
+                        courseData.value[idx] = { ...courseForm };
+                    }
+                } else {
+                    const maxId = courseData.value.length > 0 ? Math.max(...courseData.value.map(c => c.id)) : 0;
+                    courseData.value.push({ ...courseForm, id: maxId + 1 });
+                }
+                courseSaving.value = false;
+                courseDialogVisible.value = false;
+                ElementPlus.ElMessage.success(courseIsEdit.value ? '✅ 修改成功！' : '✅ 新增成功！');
+            }, 500);
+        };
+        const deleteCourse = (row) => {
+            ElementPlus.ElMessageBox.confirm(`确定要删除课程「${row.courseName}」吗？`, '确认删除', { type: 'warning' })
+                .then(() => {
+                    courseData.value = courseData.value.filter(c => c.id !== row.id);
+                    ElementPlus.ElMessage.success('✅ 删除成功');
+                })
+                .catch(() => {});
+        };
+
+        // 通知相关方法
+        const loadNotifications = async () => {
+            try {
+                const response = await fetch('/api/notification/list');
+                const result = await response.json();
+                if (result.code === 200) {
+                    notifications.value = result.data || [];
+                }
+            } catch (error) {
+                console.error('加载通知失败:', error);
+            }
+        };
+
+        const publishNotification = async () => {
+            if (!notificationForm.title.trim() || !notificationForm.content.trim()) {
+                ElementPlus.ElMessage.warning('请填写通知标题和内容');
+                return;
+            }
+            notificationPublishing.value = true;
+            try {
+                const response = await fetch('/api/notification/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(notificationForm)
+                });
+                const result = await response.json();
+                if (result.code === 200) {
+                    ElementPlus.ElMessage.success('✅ 发布成功！');
+                    resetNotificationForm();
+                    await loadNotifications();
+                } else {
+                    ElementPlus.ElMessage.error('发布失败：' + result.message);
+                }
+            } catch (error) {
+                ElementPlus.ElMessage.error('发布失败：' + error.message);
+            } finally {
+                notificationPublishing.value = false;
+            }
+        };
+
+        const saveNotification = async () => {
+            if (!notificationForm.title.trim() || !notificationForm.content.trim()) {
+                ElementPlus.ElMessage.warning('请填写通知标题和内容');
+                return;
+            }
+            notificationPublishing.value = true;
+            try {
+                let response, result;
+                if (notificationIsEdit.value) {
+                    response = await fetch('/api/notification/update', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(notificationForm)
+                    });
+                } else {
+                    response = await fetch('/api/notification/add', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(notificationForm)
+                    });
+                }
+                result = await response.json();
+                if (result.code === 200) {
+                    ElementPlus.ElMessage.success(notificationIsEdit.value ? '✅ 修改成功！' : '✅ 发布成功！');
+                    notificationEditDialogVisible.value = false;
+                    resetNotificationForm();
+                    await loadNotifications();
+                } else {
+                    ElementPlus.ElMessage.error('操作失败：' + result.message);
+                }
+            } catch (error) {
+                ElementPlus.ElMessage.error('操作失败：' + error.message);
+            } finally {
+                notificationPublishing.value = false;
+            }
+        };
+
+        const editNotification = (row) => {
+            notificationIsEdit.value = true;
+            Object.assign(notificationForm, {
+                id: row.id,
+                title: row.title,
+                content: row.content,
+                type: row.type,
+                publisher: row.publisher,
+                isImportant: row.isImportant
+            });
+            notificationEditDialogVisible.value = true;
+        };
+
+        const deleteNotificationItem = async (id) => {
+            ElementPlus.ElMessageBox.confirm('确定要删除这条通知吗？', '确认删除', { type: 'warning' })
+                .then(async () => {
+                    try {
+                        const response = await fetch(`/api/notification/delete/${id}`, { method: 'DELETE' });
+                        const result = await response.json();
+                        if (result.code === 200) {
+                            ElementPlus.ElMessage.success('✅ 删除成功');
+                            await loadNotifications();
+                        } else {
+                            ElementPlus.ElMessage.error('删除失败：' + result.message);
+                        }
+                    } catch (error) {
+                        ElementPlus.ElMessage.error('删除失败：' + error.message);
+                    }
+                })
+                .catch(() => {});
+        };
+
+        const resetNotificationForm = () => {
+            Object.assign(notificationForm, {
+                id: null,
+                title: '',
+                content: '',
+                type: '教学通知',
+                publisher: '教务处',
+                isImportant: 0
+            });
+            notificationIsEdit.value = false;
+        };
+
+        const getNotificationIcon = (type) => {
+            const icons = {
+                '教学通知': '📚',
+                '活动通知': '🎉',
+                '系统通知': '🔧',
+                '紧急通知': '⚠️'
+            };
+            return icons[type] || '📢';
+        };
+
+        const getNotificationIconStyle = (type) => {
+            const styles = {
+                '教学通知': 'background: linear-gradient(135deg, #3b82f6, #60a5fa);',
+                '活动通知': 'background: linear-gradient(135deg, #10b981, #34d399);',
+                '系统通知': 'background: linear-gradient(135deg, #f59e0b, #fbbf24);',
+                '紧急通知': 'background: linear-gradient(135deg, #ef4444, #f87171);'
+            };
+            return styles[type] || 'background: linear-gradient(135deg, #6b7280, #9ca3af);';
+        };
+
+        const getNotificationTagType = (type) => {
+            const types = {
+                '教学通知': 'primary',
+                '活动通知': 'success',
+                '系统通知': 'warning',
+                '紧急通知': 'danger'
+            };
+            return types[type] || 'info';
+        };
+
+        const formatDateTime = (dateTime) => {
+            if (!dateTime) return '';
+            const d = new Date(dateTime);
+            return d.getFullYear() + '-' + 
+                   String(d.getMonth() + 1).padStart(2, '0') + '-' + 
+                   String(d.getDate()).padStart(2, '0') + ' ' + 
+                   String(d.getHours()).padStart(2, '0') + ':' + 
+                   String(d.getMinutes()).padStart(2, '0');
+        };
+
+        const openNotificationPage = () => {
+            // 打开通知页面时，标记为已读
+            notificationsRead.value = true;
+            currentView.value = 'notification';
+        };
+
+        const openGradePage = () => {
+            // 打开成绩页面时，标记为已读
+            gradesRead.value = true;
+            currentView.value = 'grade';
+        };
+        const setTheme = (t, primary, secondary) => { 
+            theme.value = t; 
+            const root = document.documentElement;
+            root.style.setProperty('--primary', primary);
+            root.style.setProperty('--secondary', secondary);
+            
+            // 转换 RGB 值
+            const hexToRgb = (hex) => {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : '64, 158, 255';
+            };
+            root.style.setProperty('--primary-rgb', hexToRgb(primary));
+            
+            // 更新侧边栏背景色
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar) {
+                const sidebarGradients = {
+                    'light': 'linear-gradient(180deg, #1e3a8a 0%, #3730a3 50%, #4c1d95 100%)',
+                    'blue': 'linear-gradient(180deg, #1e40af 0%, #1e3a8a 50%, #1e2d6d 100%)',
+                    'warm': 'linear-gradient(180deg, #c2410c 0%, #b45309 50%, #92400e 100%)',
+                    'green': 'linear-gradient(180deg, #15803d 0%, #166534 50%, #14532d 100%)',
+                    'purple': 'linear-gradient(180deg, #6d28d9 0%, #5b21b6 50%, #4c1d95 100%)',
+                    'pink': 'linear-gradient(180deg, #be185d 0%, #9d174d 50%, #831843 100%)',
+                    'orange': 'linear-gradient(180deg, #c2410c 0%, #c2410c 50%, #9a3412 100%)',
+                    'cyan': 'linear-gradient(180deg, #0e7490 0%, #0c4a6e 50%, #083344 100%)'
+                };
+                sidebar.style.background = sidebarGradients[t] || sidebarGradients['light'];
+            }
+            
+            ElementPlus.ElMessage.success('主题已切换！'); 
+        };
+        const applyFontSize = (size) => {
+            // 直接修改 html 根元素的字体大小，所有 rem 单位会自动等比例缩放
+            document.documentElement.style.fontSize = size + 'px';
+        };
+        const loadDashboard = () => {};
+
+        onMounted(() => {
+            loadNotifications();
+        });
+
+        return { 
+            loggedIn, loginUser, loginPwd, loginLoading, loginUserInput, loginPwdInput, doLogin, doLogout,
+            currentView, viewTitle, nowStr, userRole,
+            stats, loadDashboard,
+            students, stuSearch, stuPage, stuPageSize, stuLoading,
+            stuDialogVisible, stuIsEdit, stuForm, pagedStudents, avatars, filteredStudents,
+            loadStudents, searchStudents, openStuDialog, saveStudent, deleteStudent,
+            classes, classLoading, classDialogVisible, classIsEdit, classForm,
+            loadClasses, openClassDialog, saveClass, deleteClass,
+            theme, fontSize, setTheme, applyFontSize,
+            gradeData, gradeSearch, gradeSubjectFilter, filteredGradeData,
+            gradeDialogVisible, gradeIsEdit, gradeForm, gradesRead, hasUnreadGrades, unreadGradeCount,
+            searchGrades, openGradeDialog, saveGrade, deleteGrade, openGradePage,
+            attendanceData, attendanceSearch, attendanceDateFilter, attendanceStatusFilter, filteredAttendanceData,
+            attendanceDialogVisible, attendanceIsEdit, attendanceForm,
+            searchAttendance, openAttendanceDialog, saveAttendance, deleteAttendance,
+            courseData, courseSearch, courseTypeFilter, filteredCourseData,
+            courseDialogVisible, courseIsEdit, courseForm,
+            searchCourses, openCourseDialog, saveCourse, deleteCourse,
+            calendarYear, calendarMonth, calendarDates, prevMonth, nextMonth,
+            exportData,
+            notifications, notificationForm, notificationPublishing, notificationEditDialogVisible, notificationIsEdit,
+            notificationsRead, hasUnreadNotifications, unreadCount,
+            loadNotifications, publishNotification, saveNotification, editNotification, deleteNotificationItem, resetNotificationForm,
+            getNotificationIcon, getNotificationIconStyle, getNotificationTagType, formatDateTime,
+            focusPassword, openNotificationPage
+        };
+    }
+});
+app.use(ElementPlus);
+app.mount('#app');
+</script>
+</body>
+</html>
